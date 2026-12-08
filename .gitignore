@@ -1,11 +1,13 @@
-.env
-backupsql/
-logs/
-tests/**/bin/
-tests/**/obj/
+# Frontend build output and installed packages
+/frontend/node_modules/
+/frontend/dist/
 
-**/bin/
-**/obj/
-**/tests/
-**/note/
-**/sql/
+# Backend local configuration and generated output
+/backend/.env
+/backend/backupsql/
+/backend/logs/
+/backend/**/bin/
+/backend/**/obj/
+/backend/tests/
+/backend/**/note/
+/backend/**/sql/

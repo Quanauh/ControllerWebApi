@@ -24,3 +24,8 @@ chia lai code theo nghiep vu (enum, validate,bank)
 - khi thêm 1 role cần thiết kế lại cho thuận tiện  
 
 - thêm ABAC, ví dụ không được chuyển tiền quá 10tr sau 5h chiều x 
+
+
+1 account có thể có nhiều role 
+
+PK đang không được đồng nhất, sửa lại theo id

@@ -1,0 +1,11 @@
+.env
+backupsql/
+logs/
+tests/**/bin/
+tests/**/obj/
+
+**/bin/
+**/obj/
+**/tests/
+**/note/
+**/sql/
