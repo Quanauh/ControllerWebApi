@@ -11,3 +11,7 @@
 /backend/tests/
 /backend/**/note/
 /backend/**/sql/
+
+# Keep only the frontend structure report in Git
+*.[mM][dD]
+!/note/Báo cáo cấu trúc frontend HuanBank.md
