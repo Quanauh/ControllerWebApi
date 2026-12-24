@@ -11,7 +11,7 @@ Backend là một ứng dụng ASP.NET Core chạy trên .NET 10. Frontend gửi
 | Ai kiểm tra dữ liệu và điều phối giao dịch? | [Validation](../backend/Validation), [service/BankService.cs](../backend/service/BankService.cs) | Validator kiểm tra thông tin đăng ký và yêu cầu giao dịch. Service kết hợp kết quả kiểm tra với dữ liệu tài khoản để quyết định bước tiếp theo. |
 | Hệ thống cấp token và xét quyền ở đâu? | [util/TokenService.cs](../backend/util/TokenService.cs), [Authorization](../backend/Authorization) | Token xác định tài khoản đăng nhập. Quyền của vai trò quyết định tài khoản được thực hiện thao tác nào. Quy tắc theo thuộc tính xét thêm phạm vi tài khoản và các điều kiện giao dịch. |
 | Câu SQL và ranh giới giao dịch nằm ở đâu? | [DAO/AccountDAO.cs](../backend/DAO/AccountDAO.cs), [util/Connectdb.cs](../backend/util/Connectdb.cs) | Lớp Database mở kết nối Oracle. AccountDAO truy vấn tài khoản, vai trò, quy tắc và lịch sử, đồng thời quản lý transaction khi cập nhật số dư. |
-| Theo dõi thay đổi cấu trúc dữ liệu ở đâu? | [migrations](../backend/migrations) | Các script đánh số ghi lại thay đổi về phân quyền, khóa và giao dịch. Hai script có tiền tố `inspect_` phục vụ việc kiểm tra dữ liệu và liên kết. |
+| Theo dõi thay đổi cấu trúc dữ liệu ở đâu? | [migrations](../backend/migrations) | Các script đánh số ghi lại thay đổi về phân quyền, khóa và giao dịch. |
 
 ## Các đường dẫn frontend gọi
 
@@ -33,8 +33,6 @@ Backend là một ứng dụng ASP.NET Core chạy trên .NET 10. Frontend gửi
 3. Trong một transaction Oracle, `TryTransferMoney` kiểm tra số dư, quyền và hạn mức áp dụng tại thời điểm giao dịch. Khi hợp lệ, DAO cập nhật hai số dư, ghi một dòng `TRANSFER_OUT` và một dòng `TRANSFER_IN` liên kết với nhau, rồi mới commit. Nhờ đó hai phía của giao dịch được ghi cùng nhau. [AccountDAO.cs](../backend/DAO/AccountDAO.cs) · [AbacRules.cs](../backend/Authorization/AbacRules.cs)
 4. Controller trả HTTP 200 khi thành công, 400 khi số tiền sai hoặc thiếu số dư, 403 khi quy tắc từ chối và 404 khi không tìm thấy tài khoản. Nếu có lỗi hệ thống ngoài dự kiến, middleware trả HTTP 500 kèm `traceId` để đối chiếu với log. [TransactionController.cs](../backend/Controllers/TransactionController.cs) · [Program.cs](../backend/main/Program.cs)
 
-## Cấu hình khi chạy trên máy
+## Cấu hình ứng dụng
 
 Trong môi trường Development, ứng dụng đọc `backend/.env`. Biến `Jwt__Key` chứa khóa ký dài tối thiểu 32 byte UTF-8. Biến `ConnectionStrings__Oracle` cung cấp chuỗi kết nối Oracle. Biến môi trường của tiến trình được ưu tiên nếu trùng tên. Mẫu cấu hình nằm trong [.env.example](../backend/.env.example).
-
-Từ thư mục gốc của repo, chạy `dotnet build backend/HuanBank.Api.csproj` để biên dịch và `dotnet run --project backend/HuanBank.Api.csproj` để khởi động. Trong Development, mở đường dẫn `/swagger` tại địa chỉ ứng dụng in ra. Serilog ghi log theo ngày tại `logs/log_.txt` với ngày được thêm vào tên tệp. [Cấu hình khởi chạy](../backend/Properties/launchSettings.json) · [Cấu hình ứng dụng](../backend/main/Program.cs)

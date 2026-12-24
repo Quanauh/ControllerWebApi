@@ -1,7 +1,5 @@
 # Báo cáo cấu trúc frontend HuanBank
 
-Thư mục `frontend/` của `HuanBank.Api` có **33 tệp được Git theo dõi** tại thời điểm đối chiếu ngày 08-12-2026. Bản trên máy có thêm ba tài liệu Markdown được Git bỏ qua. Số đếm này chỉ bao gồm mã nguồn, cấu hình, tài nguyên và tài liệu dự án.
-
 Frontend dùng **React** để hiển thị giao diện, **TypeScript** để mô tả và kiểm tra kiểu dữ liệu, **React Router** để chọn màn hình theo URL, và **Vite** để chạy và đóng gói ứng dụng.
 
 Sau khi đăng nhập, người dùng đến trang chủ tài khoản để chọn một trong năm chức năng. Chẳng hạn, khi chọn **Xem thông tin tài khoản**, Dashboard gọi API lấy hồ sơ, OverviewPage đặt số dư vào thẻ tài khoản và BalanceAmount cho phép ẩn hoặc hiện số tiền.
@@ -47,7 +45,7 @@ Các đường dẫn được tính từ thư mục `frontend/`. File `.tsx` ch�
 | [OverviewPage.tsx](../frontend/src/pages/OverviewPage.tsx) | Hiển thị số dư, chủ tài khoản, điện thoại, email và nút làm mới. Người có quyền xem tài khoản khác có thể chọn số tài khoản cần xem. Khi đang xem tài khoản khác và có quyền nạp, trang hiển thị liên kết nạp tiền cho tài khoản đó. |
 | [HistoryPage.tsx](../frontend/src/pages/HistoryPage.tsx) | Trang lịch sử lấy danh sách và hàm làm mới từ Dashboard, hiển thị tổng số giao dịch rồi giao phần vẽ từng dòng cho TransactionList. |
 | [TransactionPage.tsx](../frontend/src/pages/TransactionPage.tsx) | Dùng chung một form cho chuyển, nạp và rút. Form yêu cầu số tiền nguyên dương trong phạm vi số nguyên an toàn, chặn chuyển cho chính mình và so sánh số tiền chuyển hoặc rút với số dư nếu đã tải. Người có quyền nạp cho tài khoản khác có thể đổi người nhận. Nút xem số dư chỉ xuất hiện với tài khoản của mình hoặc khi có quyền xem tài khoản khác. |
-| [dashboardData.ts](../frontend/src/pages/dashboardData.ts) | Định nghĩa dữ liệu các trang con nhận từ Dashboard, gồm tài khoản, lịch sử, quyền, trạng thái làm mới và các hàm thao tác. Khi thấy `useDashboardData()` trong một trang, bạn có thể lần về Dashboard để biết dữ liệu đến từ đâu. |
+| [dashboardData.ts](../frontend/src/pages/dashboardData.ts) | Định nghĩa dữ liệu các trang con nhận từ Dashboard, gồm tài khoản, lịch sử, quyền, trạng thái làm mới và các hàm thao tác. Các trang con đọc dữ liệu qua `useDashboardData()`. |
 
 ### Đường dẫn màn hình và yêu cầu khi mở trang
 
@@ -68,7 +66,7 @@ Khi URL chứa số tài khoản khác với phiên đăng nhập, giao diện c
 | [Brand.tsx](../frontend/src/components/Brand.tsx) | Hiển thị biểu tượng tòa nhà, chữ HuanBank và dòng “Ngân hàng số của bạn”. Màn hình đăng nhập và menu sau đăng nhập đều dùng component này. |
 | [BalanceAmount.tsx](../frontend/src/components/BalanceAmount.tsx) | Nhận số dư qua tham số `balance`. Mặc định số dư được che. Khi bấm biểu tượng con mắt, component đổi trạng thái và dùng `formatMoney()` để hiện số tiền. |
 | [AccountPicker.tsx](../frontend/src/components/AccountPicker.tsx) | Cho nhập số tài khoản rồi chuyển đến URL xem tổng quan hoặc nạp tiền cho tài khoản đó. Việc đổi URL khiến ứng dụng chọn đúng tài khoản để xử lý. |
-| [TransactionList.tsx](../frontend/src/components/TransactionList.tsx) | Trang lịch sử dùng component này để hiển thị toàn bộ giao dịch theo thứ tự API trả về, kèm ngày giờ, tài khoản đối ứng nếu có và số tiền có dấu. Component có tùy chọn `compact` lấy tối đa năm dòng, nhưng hiện chưa có màn hình nào bật. |
+| [TransactionList.tsx](../frontend/src/components/TransactionList.tsx) | Trang lịch sử dùng component này để hiển thị toàn bộ giao dịch theo thứ tự API trả về, kèm ngày giờ, tài khoản đối ứng nếu có và số tiền có dấu. |
 
 ## 5. Frontend giao tiếp với backend qua `src/api/`
 
@@ -84,35 +82,27 @@ Khi URL chứa số tài khoản khác với phiên đăng nhập, giao diện c
 3. `api/client.ts` gửi `POST /api/Transaction/TransferMoney`. Khi chạy phát triển, cấu hình Vite bỏ tiền tố `/api` và chuyển yêu cầu đến `http://localhost:5079/Transaction/TransferMoney`.
 4. Khi API báo thành công, Dashboard đưa người dùng về `/Account/:accountNumber` của chính họ và hiển thị thông báo thành công. Khi người dùng mở trang thông tin hoặc lịch sử, Dashboard mới gọi API tương ứng để đọc dữ liệu mới.
 
-Muốn đổi cách kiểm tra ô nhập số tiền, bạn mở `TransactionPage.tsx`. Muốn xem JSON được gửi đi, bạn mở `api/client.ts`. Muốn đổi hành vi sau khi chuyển thành công, bạn mở `Dashboard.tsx`.
-
 ## 6. Các file cấu hình và công cụ
 
 | File | Công dụng trong HuanBank |
 |---|---|
 | [package.json](../frontend/package.json) | Khai báo thư viện như React, React Router, lucide-react và các lệnh của dự án. `npm run dev` chạy giao diện, `npm run build` kiểm tra TypeScript rồi đóng gói, `npm run lint` kiểm tra quy tắc mã và `npm run preview` mở bản đã build. |
 | [package-lock.json](../frontend/package-lock.json) | Ghi phiên bản cụ thể của các thư viện và phụ thuộc mà npm đã giải quyết, giúp các lần cài đặt tái tạo cùng cây thư viện. |
-| [vite.config.ts](../frontend/vite.config.ts) | Bật plugin React và cấu hình chuyển tiếp `/api` đến backend ở cổng `5079` khi phát triển. Đây là nơi xem nếu frontend chạy được nhưng yêu cầu đang đi sai cổng API. |
+| [vite.config.ts](../frontend/vite.config.ts) | Bật plugin React và cấu hình chuyển tiếp `/api` đến backend ở cổng `5079` khi phát triển. |
 | [tsconfig.json](../frontend/tsconfig.json) | Cấu hình TypeScript cấp chung, tham chiếu đến hai cấu hình riêng cho mã trình duyệt và mã công cụ. |
 | [tsconfig.app.json](../frontend/tsconfig.app.json) | Áp dụng cho `src/`. Cho phép TypeScript hiểu JSX và các API trình duyệt như `document`, đồng thời kiểm tra các lỗi như khai báo biến rồi bỏ quên. |
 | [tsconfig.node.json](../frontend/tsconfig.node.json) | Áp dụng cho `vite.config.ts`, cung cấp kiểu dữ liệu của Node.js cho phần cấu hình công cụ. |
 | [.oxlintrc.json](../frontend/.oxlintrc.json) | Cấu hình Oxlint. Ví dụ, dự án bật quy tắc báo lỗi khi gọi React Hook sai cách. |
 | [.gitignore](../frontend/.gitignore) | Cho Git biết các file và thư mục frontend cần bỏ qua, gồm `node_modules/`, `dist/`, log và một số thiết lập trình soạn thảo. |
 
-## 7. Tài nguyên hình ảnh và tài liệu
+## 7. Tài nguyên hình ảnh
 
-Giao diện dùng các biểu tượng từ `lucide-react`. Năm tài nguyên dưới đây có trong Git. Mã React, CSS và HTML hiện chưa tham chiếu trực tiếp đến chúng.
+Các màn hình dùng biểu tượng từ `lucide-react`. Thư mục `public/` và `src/assets/` chứa các tài nguyên hình ảnh sau.
 
 | File | Công dụng hoặc ý nghĩa |
 |---|---|
-| [public/favicon.svg](../frontend/public/favicon.svg) | Ảnh SVG dành cho biểu tượng tab. Tệp `index.html` hiện chưa khai báo liên kết đến ảnh này. |
+| [public/favicon.svg](../frontend/public/favicon.svg) | Ảnh SVG dành cho biểu tượng tab. |
 | [public/icons.svg](../frontend/public/icons.svg) | Tập hợp nhiều biểu tượng SVG trong một file. Tài nguyên ở `public/` có thể được phục vụ trực tiếp theo tên, ví dụ `/icons.svg`. |
 | [src/assets/hero.png](../frontend/src/assets/hero.png) | Ảnh minh họa PNG có sẵn trong mã nguồn. |
 | [src/assets/react.svg](../frontend/src/assets/react.svg) | Logo React dạng SVG. |
 | [src/assets/vite.svg](../frontend/src/assets/vite.svg) | Logo Vite dạng SVG. |
-
-Ba tài liệu riêng trên máy nằm tại `frontend/README.md`, `frontend/note/README.md` và `frontend/note/BAO_CAO_GIAO_DIEN_FRONTEND.md`. Tài liệu thứ nhất hướng dẫn chạy dự án, hai tài liệu còn lại là mục lục và báo cáo xây dựng giao diện.
-
-### Lần theo số dư
-
-Để tự đọc mã, hãy lần theo một giá trị duy nhất là **số dư**. Bắt đầu ở `api/types.ts` với trường `AccountInfo.balance`, sang `Dashboard.tsx` tìm `api.account()`, tiếp đến `OverviewPage.tsx` tìm `<BalanceAmount balance={account.balance} />`, rồi mở `BalanceAmount.tsx` để xem nút ẩn/hiện. Chuỗi bốn file này cho thấy trọn đường đi từ dữ liệu API đến con số người dùng nhìn thấy.
