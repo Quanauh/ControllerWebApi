@@ -12,7 +12,8 @@
 /backend/**/note/
 /backend/**/sql/
 
-# Track the frontend and backend structure reports
+# Track the frontend, backend and database overview reports
 *.[mM][dD]
 !/note/Báo cáo cấu trúc frontend HuanBank.md
 !/note/Báo cáo cấu trúc backend HuanBank.md
+!/note/Báo cáo thiết kế cơ sở dữ liệu HuanBank 08-12-2026.md
