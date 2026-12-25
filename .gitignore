@@ -5,6 +5,7 @@
 # Backend local configuration and generated output
 /backend/.env
 /backend/backupsql/
+/backend/migrations/
 /backend/logs/
 /backend/**/bin/
 /backend/**/obj/

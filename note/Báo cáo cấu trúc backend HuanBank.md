@@ -51,8 +51,6 @@ Luồng xử lý nghiệp vụ đi từ **Controller → Service → DAO → Ora
 | [wwwroot/](../backend/wwwroot) | Chứa tài nguyên tĩnh của ứng dụng web. |
 | [wwwroot/swagger-ui/](../backend/wwwroot/swagger-ui) | Chứa `custom.css` để định dạng giao diện tài liệu API Swagger. |
 
-Các script Oracle của dự án nằm trong [migrations/](../backend/migrations).
-
 **Xác thực và phân quyền.** Khi đăng nhập thành công, `AuthController` gọi `TokenService` để cấp JWT. Với endpoint yêu cầu quyền, middleware xác thực token và `PermissionHandler` đọc vai trò, quyền và phạm vi tài khoản qua `IAccountDAO` trước khi controller xử lý. Khi ghi giao dịch, DAO dùng `AbacEvaluator` để xét các điều kiện như hạn mức ngay trong transaction. [TokenService.cs](../backend/util/TokenService.cs) · [PermissionRequirement.cs](../backend/Authorization/PermissionRequirement.cs) · [AbacRules.cs](../backend/Authorization/AbacRules.cs)
 
 ## Các đường dẫn frontend gọi
