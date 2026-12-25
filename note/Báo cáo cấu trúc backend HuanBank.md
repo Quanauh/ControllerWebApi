@@ -11,7 +11,6 @@ Backend là một ứng dụng ASP.NET Core chạy trên .NET 10. Frontend gửi
 | Ai kiểm tra dữ liệu và điều phối giao dịch? | [Validation](../backend/Validation), [service/BankService.cs](../backend/service/BankService.cs) | Validator kiểm tra thông tin đăng ký và yêu cầu giao dịch. Service kết hợp kết quả kiểm tra với dữ liệu tài khoản để quyết định bước tiếp theo. |
 | Hệ thống cấp token và xét quyền ở đâu? | [util/TokenService.cs](../backend/util/TokenService.cs), [Authorization](../backend/Authorization) | Token xác định tài khoản đăng nhập. Quyền của vai trò quyết định tài khoản được thực hiện thao tác nào. Quy tắc theo thuộc tính xét thêm phạm vi tài khoản và các điều kiện giao dịch. |
 | Câu SQL và ranh giới giao dịch nằm ở đâu? | [DAO/AccountDAO.cs](../backend/DAO/AccountDAO.cs), [util/Connectdb.cs](../backend/util/Connectdb.cs) | Lớp Database mở kết nối Oracle. AccountDAO truy vấn tài khoản, vai trò, quy tắc và lịch sử, đồng thời quản lý transaction khi cập nhật số dư. |
-| Theo dõi thay đổi cấu trúc dữ liệu ở đâu? | [migrations](../backend/migrations) | Các script đánh số ghi lại thay đổi về phân quyền, khóa và giao dịch. |
 
 ## Các đường dẫn frontend gọi
 
