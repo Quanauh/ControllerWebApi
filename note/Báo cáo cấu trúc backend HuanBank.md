@@ -2,15 +2,25 @@
 
 Backend là một ứng dụng ASP.NET Core chạy trên .NET 10. Frontend gửi yêu cầu HTTP đến ba controller phụ trách đăng nhập, tra cứu tài khoản và giao dịch tiền. Các controller gọi `BankService` để xử lý nghiệp vụ. Khi cần đọc hoặc ghi dữ liệu, service gọi `AccountDAO`, lớp dùng Dapper để thực thi SQL trên Oracle.
 
-## Các lớp và tệp chính
+## Kiến trúc backend theo tầng
 
-| Khi cần tìm hiểu | Tệp hoặc thư mục | Trách nhiệm |
-|---|---|---|
-| API khởi động với cấu hình nào? | [main/Program.cs](../backend/main/Program.cs) | Đọc cấu hình, đăng ký các service, thiết lập xác thực JWT, phân quyền và ánh xạ các controller. Bật Swagger UI trong môi trường Development. |
-| Frontend gửi và nhận dữ liệu gì? | [DTOs/Requests](../backend/DTOs/Requests), [DTOs/Responses](../backend/DTOs/Responses), [Controllers](../backend/Controllers) | DTO mô tả các trường dữ liệu. Controller xác định phương thức HTTP, đường dẫn, mã trạng thái và nội dung phản hồi. Một số phản hồi, như kết quả đăng nhập, được tạo trực tiếp trong controller. |
-| Ai kiểm tra dữ liệu và điều phối giao dịch? | [Validation](../backend/Validation), [service/BankService.cs](../backend/service/BankService.cs) | Validator kiểm tra thông tin đăng ký và yêu cầu giao dịch. Service kết hợp kết quả kiểm tra với dữ liệu tài khoản để quyết định bước tiếp theo. |
-| Hệ thống cấp token và xét quyền ở đâu? | [util/TokenService.cs](../backend/util/TokenService.cs), [Authorization](../backend/Authorization) | Token xác định tài khoản đăng nhập. Quyền của vai trò quyết định tài khoản được thực hiện thao tác nào. Quy tắc theo thuộc tính xét thêm phạm vi tài khoản và các điều kiện giao dịch. |
-| Câu SQL và ranh giới giao dịch nằm ở đâu? | [DAO/AccountDAO.cs](../backend/DAO/AccountDAO.cs), [util/Connectdb.cs](../backend/util/Connectdb.cs) | Lớp Database mở kết nối Oracle. AccountDAO truy vấn tài khoản, vai trò, quy tắc và lịch sử, đồng thời quản lý transaction khi cập nhật số dư. |
+Luồng xử lý nghiệp vụ đi từ **Controller → Service → DAO → Oracle**. Controller làm việc với `IBankService`, còn `BankService` truy cập dữ liệu qua `IAccountDAO`. Khi ứng dụng khởi động, ASP.NET Core dùng cấu hình trong `Program.cs` để cấp các lớp triển khai `BankService` và `AccountDAO` cho từng request. [Program.cs](../backend/main/Program.cs)
+
+### 1. Tầng API (Controller)
+
+`AuthController`, `AccountController` và `TransactionController` tiếp nhận yêu cầu HTTP. Controller đọc tham số đường dẫn hoặc nội dung JSON, gọi service rồi chuyển kết quả nghiệp vụ thành mã HTTP và nội dung phản hồi. Chẳng hạn, khi đăng ký, `AuthController` chuyển DTO `RegisterRequest` thành `RegisterAccountCommand` cho service. Nếu service báo số tài khoản đã tồn tại, controller trả HTTP 409. [AuthController.cs](../backend/Controllers/AuthController.cs) · [DTO yêu cầu](../backend/DTOs/Requests) · [DTO phản hồi](../backend/DTOs/Responses)
+
+### 2. Tầng nghiệp vụ (Service)
+
+`IBankService` định nghĩa các thao tác mà controller có thể gọi. `BankService` triển khai trình tự xử lý cho từng thao tác và dùng validator để kiểm tra đầu vào. Ví dụ, khi chuyển tiền, service kiểm tra số tiền, tài khoản gửi và nhận có khác nhau hay không, rồi tra cứu sự tồn tại của hai tài khoản qua DAO. Khi các điều kiện này thỏa mãn, service gọi `TryTransferMoney` và chuyển kết quả từ DAO thành `BusinessResponse` cho controller. [IBankService.cs](../backend/service/IBankService.cs) · [BankService.cs](../backend/service/BankService.cs) · [MoneyTransactionValidator.cs](../backend/Validation/MoneyTransactionValidator.cs)
+
+### 3. Tầng truy cập dữ liệu (DAO)
+
+`AccountDAO` triển khai `IAccountDAO`, lấy kết nối Oracle từ lớp `Database` và dùng Dapper để thực thi SQL. Với truy vấn đọc, DAO ánh xạ dòng dữ liệu sang kiểu tương ứng trong `DAO/Models`. Với giao dịch chuyển tiền, DAO khóa hai tài khoản, kiểm tra số dư và hạn mức theo dữ liệu tại thời điểm ghi. Việc trừ tiền, cộng tiền và ghi hai dòng lịch sử nằm trong cùng một transaction Oracle để các thay đổi được commit cùng nhau. [IAccountDAO.cs](../backend/DAO/IAccountDAO.cs) · [AccountDAO.cs](../backend/DAO/AccountDAO.cs) · [Connectdb.cs](../backend/util/Connectdb.cs)
+
+**Dữ liệu trả về qua các tầng.** Khi tra cứu thông tin tài khoản, DAO trả `AccountRecord`, service chuyển thành `AccountDetails`, rồi controller tạo `AccountInfoResponse` và định dạng ngày sinh thành `dd/MM/yyyy` cho frontend. [Model của DAO](../backend/DAO/Models/AccountDataModels.cs) · [Model của service](../backend/service/Models/BankServiceModels.cs) · [AccountController.cs](../backend/Controllers/AccountController.cs)
+
+**Xác thực và phân quyền.** Khi đăng nhập thành công, `AuthController` gọi `TokenService` để cấp JWT. Với endpoint yêu cầu quyền, middleware xác thực token và `PermissionHandler` đọc vai trò, quyền và phạm vi tài khoản qua `IAccountDAO` trước khi controller xử lý. Khi ghi giao dịch, DAO dùng `AbacEvaluator` để xét các điều kiện như hạn mức ngay trong transaction. [TokenService.cs](../backend/util/TokenService.cs) · [PermissionRequirement.cs](../backend/Authorization/PermissionRequirement.cs) · [AbacRules.cs](../backend/Authorization/AbacRules.cs)
 
 ## Các đường dẫn frontend gọi
 
